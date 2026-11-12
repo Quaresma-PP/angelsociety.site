@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel de Acesso</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@700&display=swap">
+<style>
+  :root{
+    --bg:#f3f6f4; --surface:#ffffff; --surface-2:#f0f4f1;
+    --fg:#13211b; --muted:#5d6c64; --border:#dce4df;
+    --accent:#0ea05e; --accent-press:#0b8a50; --accent-fg:#ffffff;
+    --danger:#b23b2e; --danger-bg:#fbecea;
+    --ok:#0ea05e; --ok-bg:#e8f6ee; --chip:#eef3f0;
+    --radius:14px;
+    --font:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --display:'Space Grotesk',var(--font);
+    --mono:'Space Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0e1512; --surface:#161f1b; --surface-2:#1c2723;
+    --fg:#e9f1ec; --muted:#93a59b; --border:#28342f;
+    --accent:#2fd587; --accent-press:#27bd77; --accent-fg:#062115;
+    --danger:#ff7063; --danger-bg:#2a1512;
+    --ok:#2fd587; --ok-bg:#122a1e; --chip:#1c2723; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0e1512; --surface:#161f1b; --surface-2:#1c2723;
+    --fg:#e9f1ec; --muted:#93a59b; --border:#28342f;
+    --accent:#2fd587; --accent-press:#27bd77; --accent-fg:#062115;
+    --danger:#ff7063; --danger-bg:#2a1512;
+    --ok:#2fd587; --ok-bg:#122a1e; --chip:#1c2723; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.5;font-size:14px}
+  .wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+  header.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none;color:var(--accent-fg)}
+  .logo svg{width:22px;height:22px}
+  h1{font-family:var(--display);font-size:1.35rem;margin:0;letter-spacing:-.01em;line-height:1.15}
+  .sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+  .limits{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:.82rem;font-weight:600}
+  .chip b{font-family:var(--mono)}
+  .chip.lock{background:var(--danger-bg);border-color:transparent;color:var(--danger)}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+  .chip.lock .dot{background:var(--danger)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  label{display:block;font-size:.78rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+  .field{margin-bottom:16px}
+  input[type=email],input[type=text],input[type=password]{width:100%;padding:12px 13px;font-size:1rem;font-family:var(--font);background:var(--surface-2);color:var(--fg);border:1px solid var(--border);border-radius:10px;outline:none}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+  .pwrap-pass{position:relative}
+  .pwtoggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.78rem;font-weight:600;padding:6px;font-family:var(--font)}
+  .btn{width:100%;padding:14px;margin-top:4px;border:none;border-radius:11px;background:var(--accent);color:var(--accent-fg);font-size:1.02rem;font-weight:700;cursor:pointer;font-family:var(--font);letter-spacing:.01em;transition:background .12s}
+  .btn:hover{background:var(--accent-press)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .hint{font-size:.78rem;color:var(--muted);margin:8px 2px 0}
+  .result{margin-top:18px;border-radius:var(--radius);padding:18px;border:1px solid var(--border);background:var(--ok-bg)}
+  .result.err{background:var(--danger-bg);border-color:transparent}
+  .result .rtitle{font-weight:700;font-family:var(--display);display:flex;align-items:center;gap:7px;margin-bottom:12px}
+  .kv{font-size:.9rem;margin:0 0 3px;color:var(--muted)}
+  .kv b{color:var(--fg);font-weight:600}
+  .keybox{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+  .key{font-family:var(--mono);font-size:1.18rem;font-weight:700;letter-spacing:.03em;background:var(--surface);border:1px dashed var(--accent);border-radius:9px;padding:9px 12px;color:var(--fg);flex:1;min-width:0;word-break:break-all}
+  .mini{padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font-weight:600;font-size:.84rem;cursor:pointer;font-family:var(--font)}
+  .mini:hover{border-color:var(--accent)}
+  .row-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .warn{color:var(--muted);font-size:.8rem;margin-top:10px}
+  .errmsg{color:var(--danger);font-weight:600}
+  .recent{margin-top:26px}
+  .recent h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:0 0 10px}
+  .ritem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-bottom:7px}
+  .ritem .re{font-size:.82rem;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ritem .rk{font-family:var(--mono);font-size:.82rem;font-weight:700;flex:none}
+  .ritem button{flex:none}
+  .empty{color:var(--muted);font-size:.84rem}
+  .foot{margin-top:28px;color:var(--muted);font-size:.74rem;text-align:center;line-height:1.6}
+  @media (max-width:430px){ .key{font-size:1rem} h1{font-size:1.2rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l2 2M14 9l1.5 1.5"/></svg></div>
+    <div><h1>Painel de Acesso</h1><p class="sub">AutoScale · gere a licença do cliente</p></div>
+  </header>
+  <div class="limits" id="limits">
+    <span class="chip"><span class="dot"></span>Aparelhos <b id="cDev">—</b></span>
+    <span class="chip"><span class="dot"></span>Licenças <b id="cGen">—</b></span>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label for="email">E-mail do cliente</label>
+      <input id="email" type="email" inputmode="email" autocomplete="off" placeholder="cliente@email.com" spellcheck="false">
+    </div>
+    <div class="field" id="pwField">
+      <label for="admin">Senha de administrador</label>
+      <div class="pwrap-pass"><input id="admin" type="password" autocomplete="off" placeholder="sua senha de admin"><button type="button" class="pwtoggle" id="pwtoggle">mostrar</button></div>
+      <p class="hint" id="pwhint">Só na 1ª vez neste aparelho — pra liberar ele (máx. 3 aparelhos).</p>
+    </div>
+    <button class="btn" id="go">Gerar acesso</button>
+  </div>
+  <div class="result" id="result" hidden></div>
+  <div class="recent"><h2>Gerados recentemente</h2><div id="recentList"><p class="empty">Nada ainda neste aparelho.</p></div></div>
+  <p class="foot">Cada licença vale em 1 computador · validade vitalícia.<br>Acesso limitado: máx. 3 aparelhos e 10 licenças.</p>
+</div>
+<script>
+  var ENDPOINT="https://gzorajwknatytiwdltzu.supabase.co/functions/v1/autoscale-admin";
+  var ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6b3JhandrbmF0eXRpd2RsdHp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NDAwNjEsImV4cCI6MjEwOTExNjA2MX0.Xamz3D1_HGtQvwIi5M4VuFxE9hybg_ZL5LDG0BF7pHM";
+  var $=function(id){return document.getElementById(id)};
+  var emailEl=$("email"),adminEl=$("admin"),goEl=$("go"),resEl=$("result"),pwField=$("pwField"),cDev=$("cDev"),cGen=$("cGen");
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function deviceId(){var id=lsGet("as_device");if(!id){id=(crypto.randomUUID?crypto.randomUUID():(Date.now()+"-"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)));lsSet("as_device",id)}return id}
+  var DEVICE=deviceId();
+  var savedPw=lsGet("as_admin");if(savedPw)adminEl.value=savedPw;
+  $("pwtoggle").addEventListener("click",function(){var t=adminEl.type==="password"?"text":"password";adminEl.type=t;$("pwtoggle").textContent=t==="password"?"mostrar":"ocultar"});
+  function escapeHtml(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+  function api(body){return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON,"Authorization":"Bearer "+ANON},body:JSON.stringify(Object.assign({device_id:DEVICE},body))}).then(function(r){return r.json()})}
+  function paintStats(s){
+    if(typeof s.devices_used==="number")cDev.textContent=s.devices_used+"/"+s.devices_max;
+    if(typeof s.gen_used==="number")cGen.textContent=s.gen_used+"/"+s.gen_max;
+    var chips=$("limits").children;
+    if(s.locked)chips[1].classList.add("lock");else chips[1].classList.remove("lock");
+    if(typeof s.devices_used==="number"&&s.devices_used>=s.devices_max&&!s.registered)chips[0].classList.add("lock");else chips[0].classList.remove("lock");
+    pwField.hidden=!!s.registered;
+    if(s.locked){goEl.disabled=true;goEl.textContent="Limite de 10 atingido"}else{goEl.disabled=false;goEl.textContent="Gerar acesso"}
+  }
+  function copy(text,btn){var old=btn?btn.textContent:null;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){if(btn){btn.textContent="copiado ✓";setTimeout(function(){btn.textContent=old},1500)}}).catch(function(){fb()})}else{fb()}function fb(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");if(btn){btn.textContent="copiado ✓";setTimeout(function(){btn.textContent=old},1500)}}catch(e){}ta.remove()}}
+  function mensagem(email,key){var NL=String.fromCharCode(10);return "✅ Acesso liberado — AutoScale"+NL+NL+"E-mail: "+email+NL+"Chave: "+key+NL+NL+"Como ativar:"+NL+"1) Abra o programa"+NL+"2) Digite seu e-mail e a chave acima"+NL+"3) Clique em ATIVAR"+NL+NL+"Vale em 1 computador. Qualquer dúvida, me chama."}
+  function loadRecent(){try{return JSON.parse(lsGet("as_recent")||"[]")}catch(e){return[]}}
+  function saveRecent(a){lsSet("as_recent",JSON.stringify(a.slice(0,8)))}
+  function renderRecent(){var a=loadRecent(),box=$("recentList");if(!a.length){box.innerHTML='<p class="empty">Nada ainda neste aparelho.</p>';return}box.innerHTML="";a.forEach(function(it){var row=document.createElement("div");row.className="ritem";row.innerHTML='<span class="re">'+escapeHtml(it.email)+'</span><span class="rk">'+escapeHtml(it.key)+'</span>';var b=document.createElement("button");b.className="mini";b.textContent="copiar";b.addEventListener("click",function(){copy(it.key,b)});row.appendChild(b);box.appendChild(row)})}
+  renderRecent();
+  function showErr(msg){resEl.hidden=false;resEl.className="result err";resEl.innerHTML='<div class="rtitle">⚠️ Não deu certo</div><p class="errmsg">'+escapeHtml(msg)+'</p>'}
+  function showOk(email,key,jaTinha){resEl.hidden=false;resEl.className="result";var aviso=jaTinha>0?'<p class="warn">Obs: esse e-mail já tinha '+jaTinha+' licença(s). Esta é adicional.</p>':'';resEl.innerHTML='<div class="rtitle">✅ Acesso liberado — AutoScale</div><p class="kv">E-mail: <b>'+escapeHtml(email)+'</b></p><div class="keybox"><span class="key">'+escapeHtml(key)+'</span></div><div class="row-btns"><button class="mini" id="cpKey">Copiar chave</button><button class="mini" id="cpMsg">Copiar mensagem pronta</button></div>'+aviso;$("cpKey").addEventListener("click",function(){copy(key,$("cpKey"))});$("cpMsg").addEventListener("click",function(){copy(mensagem(email,key),$("cpMsg"))})}
+  function gerar(){
+    var email=emailEl.value.trim().toLowerCase();var admin=adminEl.value;
+    if(!email||email.indexOf("@")<0){showErr("Digite um e-mail válido.");emailEl.focus();return}
+    goEl.disabled=true;var old=goEl.textContent;goEl.textContent="Gerando...";
+    api({email:email,admin:admin,label:(navigator.platform||"")}).then(function(d){
+      if(d&&typeof d.devices_used!=="undefined")paintStats(d);
+      if(!d.ok){if(d.need_password){pwField.hidden=false;adminEl.focus()}showErr(d.error||"Erro ao gerar.");if(!d.locked){goEl.disabled=false;goEl.textContent=old}return}
+      if(admin)lsSet("as_admin",admin);
+      var a=loadRecent();a.unshift({email:d.email,key:d.license_key});saveRecent(a);renderRecent();
+      showOk(d.email,d.license_key,d.ja_tinha||0);emailEl.value="";
+      if(!d.locked){goEl.disabled=false;goEl.textContent="Gerar acesso"}
+    }).catch(function(e){showErr("Falha de conexão. Verifique a internet e tente de novo.");goEl.disabled=false;goEl.textContent=old})
+  }
+  goEl.addEventListener("click",gerar);
+  emailEl.addEventListener("keydown",function(e){if(e.key==="Enter")gerar()});
+  adminEl.addEventListener("keydown",function(e){if(e.key==="Enter")gerar()});
+  api({action:"stats"}).then(function(s){if(s&&s.ok)paintStats(s)}).catch(function(e){});
+</script>
+</body>
+</html>
